@@ -89,11 +89,13 @@ order, are `[0, 1, 1, 2, 1]`. Visit neighbors in the order shown.
 | Vertex removed | Queue afterward | In-degree of `D` |
 |---|---|---|
 | A | `[B, C]` | 2 |
-| B | TODO | TODO |
-| C | TODO | TODO |
+| B | `[C]` | 1 |
+| C | `[D]` | 0 |
 
 Now add the edge `E -> B`. Which vertices reach the output before the
 algorithm stops? What does the function return?
+
+With the edge E -> B, the initial in-degrees are [0, 2, 1, 2, 1], so only A starts in the queue. Removing A lowers B to 1 and C to 0, so C is enqueued. Removing C lowers D to 1. The queue is now empty. Only A and C reach the output. B, D, and E are stuck because B -> D -> E -> B is a cycle. Since the order has 2 vertices instead of 5, the function returns None.
 
 ### 1.2 Implementation
 
@@ -131,6 +133,8 @@ processed before that vertex, so one pass over the edges is enough.
 **TODO 1.3:** Give the time and extra-space bounds for Kahn's algorithm in
 terms of `V` vertices and `E` edges, excluding storage for the input graph.
 Briefly explain how often each vertex enters the queue and each edge is checked.
+
+Kahn's algorithm takes O(V + E) time and O(V) extra space. Computing the in-degrees visits every vertex and checks every edge once. Each vertex enters the queue at most once, because its in-degree reaches zero only once and it is never enqueued again. Each vertex is dequeued at most once, and when it is, each of its outgoing edges is checked once. So every edge is checked at most twice in total. The extra space is the in-degree array, the queue, and the output list, each of size O(V).
 
 ---
 
@@ -248,12 +252,16 @@ calls, then decide whether the edge is accepted.
 
 | Edge | Roots | Accept? | Total weight |
 |---|---|---|---|
-| `(B, D): 4` | TODO | TODO | TODO |
-| `(A, C): 5` | TODO | TODO | TODO |
-| `(D, E): 6` | TODO | TODO | TODO |
+| `(B, D): 4` | A, A | No | 6 |
+| `(A, C): 5` | A, A | No | 6 |
+| `(D, E): 6` | A, E | Yes | 12 |
 
 After checking `(B, D)`, what is `parent[D]`? Explain why a rejected edge
 can still change the parent array. Does Kruskal examine `(C, E): 7`?
+
+After checking (B, D), parent[D] = A. The call find(D) follows D -> C -> A, and path compression points D directly at the root A. The edge is rejected because both roots are A, but the find calls still change the parent array. This does not change the components, only how short the paths to the root are.
+
+Kruskal does not examine (C, E): 7. After accepting (D, E), it has chosen 4 = n - 1 edges, so it breaks out of the loop. The MST is (A, B), (C, D), (B, C), (D, E) with total weight 12.
 
 ### 2.3 Analysis
 
@@ -261,6 +269,8 @@ can still change the parent array. Does Kruskal examine `(C, E): 7`?
 including initialization and sorting. You may use the lecture's amortized
 bound of `O(α(V))` per union-find operation, where `α` grows extremely slowly.
 Which step dominates? What changes if the edges are already sorted?
+
+Initialization takes O(V). Sorting the edges takes O(E log E), which is O(E log V) because E < V^2 means log E < 2 log V. The loop does at most E unions, each with two finds, for O(E α(V)) amortized time. The total is O(V + E log V + E α(V)) = O(E log V) for a connected graph, since E >= V - 1. Sorting dominates. If the edges are already sorted, the sort step disappears and the time becomes O(V + E α(V)) = O(E α(V)), which is nearly linear.
 
 ---
 
