@@ -84,13 +84,13 @@ candidate. Use values available in that round.
 
 | Round | Entry | Old value | Candidate | New value |
 |---|---|---|---|---|
-| `B` | `A -> C` | 7 | TODO | TODO |
-| `C` | `A -> D` | infinity | TODO | TODO |
-| `C` | `B -> D` | infinity | TODO | TODO |
+| `B` | `A -> C` | 7 | 3 + 2 = 5 | 5 |
+| `C` | `A -> D` | infinity | 5 + 1 = 6 | 6 |
+| `C` | `B -> D` | infinity | 2 + 1 = 3 | 3 |
 
 Give a shortest path from `A` to `D` and its length. 
 
-[**TODO**]
+A -> B -> C -> D, length 3 + 2 + 1 = 6.
 
 ### 1.2 Implementation and analysis
 
@@ -106,7 +106,13 @@ negative cycle exists. An empty matrix returns `[]`.
 and copied matrix. Explain why a route found through `B` can be reused
 in the later `C` round. 
 
+Time: three nested loops of n each, so Θ(n³). Copying the matrix is only Θ(n²).
 
+Space: the copied distance matrix has n² entries, so Θ(n²).
+
+After round B, distance[A][C] = 5 already stores the route A -> B -> C.
+In round C, the candidate for A -> D just reads that 5 and adds
+distance[C][D] = 1, so the route through B does not need to be found again.
 
 ---
 
@@ -158,11 +164,15 @@ Use `a = "cat"` and `b = "cut"`. The first two rows are provided.
 |---|---|---|---|---|
 | Empty | 0 | 1 | 2 | 3 |
 | c | 1 | 0 | 1 | 2 |
-| ca | 2 | TODO | TODO | TODO |
-| cat | 3 | TODO | TODO | TODO |
+| ca | 2 | 1 | 1 | 2 |
+| cat | 3 | 2 | 2 | 1 |
 
 **TODO 2.1:** Fill the six cells. For `dp[2][2]`, show all three candidate
 costs and identify the operation that produces the minimum. 
+
+For dp[2][2], a and u differ, so cost = 1.
+Delete: dp[1][2] + 1 = 2. Insert: dp[2][1] + 1 = 2. Substitute: dp[1][1] + 1 = 1.
+The minimum is 1, from substituting a with u.
 
 ### 2.2 Implementation and analysis
 
@@ -172,6 +182,14 @@ Empty strings are valid inputs. Character comparisons are case-sensitive.
 **TODO 2.3:** Derive time and space bounds for lengths `m` and `n`.
 Explain why transforming an empty string into a nonempty string requires
 a nonzero base-case value.
+
+Time: the nested loops fill m * n cells with O(1) work each, so Θ(mn).
+
+Space: the table has (m + 1)(n + 1) entries, so Θ(mn).
+
+Turning an empty string into j characters takes j insertions, each costing 1,
+so dp[0][j] = j. If it were 0, those characters would count as free and every
+cell built from row 0 would come out too small.
 
 ---
 
